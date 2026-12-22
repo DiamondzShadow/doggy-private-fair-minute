@@ -14,8 +14,9 @@ interface IPrivateFairWindow {
 
 /// @title PrivateFairCustomDataModule
 /// @notice Records what each person (Semaphore nullifier) bought during the private window, so the trade module can
-///         enforce the per-person cap. It stores nullifiers and amounts only: never an identity, and never a link
-///         between the wallets one person used.
+///         enforce the per-person cap. It stores nullifiers and amounts only, never an identity. A nullifier is public
+///         and the same on every wallet one person buys with, so those wallets are linked to each other on chain;
+///         which person they belong to is not.
 /// @dev Core calls `afterHook` only after `PrivateFairTradeModule.evaluate` allowed the same trade with the same proof,
 ///      and that evaluation verifies every proof sent during the window.
 contract PrivateFairCustomDataModule is Initializable, IOpenFourCustomDataModule, IOpenFourModuleSchema {

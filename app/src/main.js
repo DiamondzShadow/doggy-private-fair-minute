@@ -91,9 +91,10 @@ $("replay").onclick = async () => {
   if (!last) return;
   const thief = Wallet.createRandom().address;
   $("replay").disabled = true;
-  status("cheat-status", `Sending your last proof from ${thief}…`);
+  status("cheat-status", `Making a proof for your wallet, then sending it from ${thief}…`);
   try {
-    const j = await send(thief, last.proof, 1);
+    const proof = await prove(last.wallet); // valid, but bound to your wallet
+    const j = await send(thief, proof, 1);
     status("cheat-status", j.allowed ? "It went through. That shouldn't happen." : `Refused: ${j.reason}`, j.allowed ? "bad" : "ok");
   } catch { status("cheat-status", "Couldn't reach the launch.", "bad"); }
   $("replay").disabled = false;

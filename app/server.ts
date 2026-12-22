@@ -7,9 +7,10 @@
 //   on-chain check OpenFour Core runs), and if so records it as the demo's stand-in Core, like Core's afterHook.
 //   No tokens move in the demo; on Four.meme's OpenFour Core this is the real buy.
 // - GET  /api/state: public launch numbers.
-// The service never sees who anyone is: it gets a commitment once, then proofs that don't reveal which commitment.
+// Proofs don't reveal which commitment made them, but the service (and nginx/Cloudflare logs) see visitors' IPs at join and
+// at buy, so the operator could link an IP to a commitment and its nullifier. A real launch uses a relayer.
 import { ethers } from "ethers";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, existsSync, statSync, writeFileSync, appendFileSync } from "node:fs";
 import { join, normalize, extname } from "node:path";
 import d from "../out/testnet-demo.json";
 
@@ -19,6 +20,13 @@ const SEMAPHORE_FROM_BLOCK = 149_897_272;
 const MAX_MEMBERS = 500;
 const JOINS_PER_IP_PER_DAY = 3;
 const BUYS_PER_IP_PER_HOUR = 30;
+// Whole-site budgets, so no number of IPs can fill the group or empty the demo wallet quickly.
+const JOINS_PER_HOUR = 40, JOINS_PER_DAY = 200;
+const TXS_PER_HOUR = 200;
+const MIN_BALANCE = ethers.parseEther("0.003"); // below this the demo sends nothing
+const MAX_QUEUE = 20;
+const TX_TIMEOUT_MS = 60_000;
+const SEEN_FILE = process.env.SEEN_FILE ?? join(process.env.HOME ?? ".", ".doggy-pfm-seen-proofs.txt");
 const DIST = join(import.meta.dir, "dist");
 const UNIT = 10n ** 18n;
 
@@ -39,15 +47,52 @@ const semaphore = new ethers.Contract(d.semaphore, [
   "event MembersAdded(uint256 indexed groupId, uint256 startIndex, uint256[] identityCommitments, uint256 merkleTreeRoot)",
 ], core);
 
-// One sender, so the demo wallet's nonces never collide.
+// One sender, so the demo wallet's nonces never collide. A bounded queue, and every wait has a timeout, so one stuck
+// transaction can't freeze the demo.
 let queue: Promise<unknown> = Promise.resolve();
-const serial = <T>(fn: () => Promise<T>): Promise<T> => { const p = queue.then(fn, fn); queue = p.catch(() => {}); return p; };
+let queued = 0;
+class Busy extends Error {}
+const serial = <T>(fn: () => Promise<T>): Promise<T> => {
+  if (queued >= MAX_QUEUE) return Promise.reject(new Busy());
+  queued++;
+  const p = queue.then(fn, fn).finally(() => queued--);
+  queue = p.catch(() => {});
+  return p;
+};
+const mined = async (tx: Promise<ethers.ContractTransactionResponse>) => {
+  const r = await (await tx).wait(1, TX_TIMEOUT_MS);
+  if (r?.status !== 1) throw new Error("failed");
+  return r;
+};
+
+// Proofs are one-time: a proof already used (by its owner or copied from chain calldata) is refused.
+const seen = new Set<string>(existsSync(SEEN_FILE) ? readFileSync(SEEN_FILE, "utf8").split("\n").filter(Boolean) : []);
+if (!existsSync(SEEN_FILE)) writeFileSync(SEEN_FILE, "", { mode: 0o600 });
+const markSeen = (h: string) => { seen.add(h); appendFileSync(SEEN_FILE, h + "\n"); };
+
+// Before any transaction: the site-wide hourly budget and the wallet's floor.
+const txTimes: number[] = [];
+async function canSpend(): Promise<string | null> {
+  const hour = Date.now() - 3_600_000;
+  while (txTimes.length && txTimes[0] < hour) txTimes.shift();
+  if (txTimes.length >= TXS_PER_HOUR) return "The demo is busy. Try again in a little while.";
+  if ((await provider.getBalance(core.address)) < MIN_BALANCE) return "The demo is out of test gas for now.";
+  txTimes.push(Date.now());
+  return null;
+}
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body, (_, v) => (typeof v === "bigint" ? v.toString() : v)), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 // Group members, in index order, from chain events.
 const members: string[] = [];
 let scanned = SEMAPHORE_FROM_BLOCK - 1;
-async function syncMembers() {
+let syncing: Promise<string[]> | null = null;
+let syncedAt = 0;
+function syncMembers(force = false): Promise<string[]> {
+  if (!force && Date.now() - syncedAt < 5_000) return Promise.resolve(members.filter((m) => m !== undefined));
+  syncing ??= doSync().finally(() => { syncing = null; syncedAt = Date.now(); });
+  return syncing;
+}
+async function doSync() {
   const head = await provider.getBlockNumber();
   while (scanned < head) {
     const to = Math.min(head, scanned + 5_000);
@@ -71,7 +116,13 @@ function limited(key: string, max: number, windowMs: number) {
   hits.set(key, list);
   return false;
 }
-const ipOf = (req: Request) => req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for") ?? "local";
+setInterval(() => { const day = Date.now() - 86_400_000; for (const [k, v] of hits) if (!v.some((t) => t > day)) hits.delete(k); }, 600_000);
+// nginx overwrites CF-Connecting-IP with the real client address. IPv6 is keyed by its /64, which one person controls.
+const ipOf = (req: Request) => {
+  const ip = (req.headers.get("cf-connecting-ip") ?? "").trim();
+  if (!ip) return "unknown";
+  return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") + "::/64" : ip;
+};
 const reason = (revertData: string) => {
   try {
     const e = trade.interface.parseError(revertData);
@@ -88,13 +139,15 @@ async function joinGroup(req: Request) {
     if (commitment === 0n || commitment >= 21888242871839275222246405745257275088548364400416034343698204186575808495617n) throw 0;
   } catch { return json({ error: "That isn't an identity commitment." }, 400); }
   if (limited(`join:${ipOf(req)}`, JOINS_PER_IP_PER_DAY, 86_400_000)) return json({ error: "Three joins a day per visitor. Try again tomorrow." }, 429);
+  if (limited("join:all:h", JOINS_PER_HOUR, 3_600_000) || limited("join:all:d", JOINS_PER_DAY, 86_400_000)) return json({ error: "Lots of people are joining. Try again in a little while." }, 429);
   return serial(async () => {
     if (await semaphore.hasMember(d.groupId, commitment)) return json({ ok: true, already: true });
-    if ((await syncMembers()).length >= MAX_MEMBERS) return json({ error: "The demo group is full." }, 429);
-    const r = await (await semaphore.addMember(d.groupId, commitment)).wait();
-    if (r?.status !== 1) throw new Error("failed");
-    return json({ ok: true, members: (await syncMembers()).length });
-  }).catch(() => json({ error: "The chain didn't accept it just now. Try again in a minute." }, 502));
+    if ((await syncMembers(true)).length >= MAX_MEMBERS) return json({ error: "The demo group is full." }, 429);
+    const busy = await canSpend();
+    if (busy) return json({ error: busy }, 503);
+    await mined(semaphore.addMember(d.groupId, commitment));
+    return json({ ok: true, members: (await syncMembers(true)).length });
+  }).catch((e) => json({ error: e instanceof Busy ? "The demo is busy. Try again in a moment." : "The chain didn't accept it just now. Try again in a minute." }, 502));
 }
 
 async function buy(req: Request) {
@@ -105,6 +158,7 @@ async function buy(req: Request) {
     wallet = ethers.getAddress(b.wallet);
     if (typeof b.amount !== "string" || !/^\d{1,6}$/.test(b.amount)) throw 0;
     amount = BigInt(b.amount) * UNIT;
+    if (amount < BigInt(d.minBuy)) throw 0;
     p = b.proof ?? {};
     if (!Array.isArray(p.points) || p.points.length !== 8) throw 0;
   } catch { return json({ error: "Bad request." }, 400); }
@@ -113,20 +167,30 @@ async function buy(req: Request) {
   try {
     proof = coder.encode([PROOF_T], [[p.merkleTreeDepth, p.merkleTreeRoot, p.nullifier, p.message, p.scope, p.points]]);
   } catch { return json({ error: "That isn't a proof." }, 400); }
+  const proofId = ethers.keccak256(proof);
+  if (seen.has(proofId)) return json({ allowed: false, reason: "That proof was already used. Each buy needs a fresh proof." });
   return serial(async () => {
     const block = await provider.getBlock("latest");
+    if (block!.timestamp >= Number(d.windowEnd)) return json({ allowed: false, reason: "The private window of this demo launch is over." });
+    if (seen.has(proofId)) return json({ allowed: false, reason: "That proof was already used. Each buy needs a fresh proof." });
     const ctx = { token: d.token, trader: wallet, amount, isBuy: true, timestamp: block!.timestamp, blockNumber: block!.number, remainingForSale: 0, totalRaised: 0, curveQuote: BigInt(d.price), proof };
     const res = await trade.evaluate(ctx);
     if (!res.allowed) return json({ allowed: false, reason: reason(res.revertData) });
     if (amount < res.minAmount || amount > res.maxAmount) return json({ allowed: false, reason: `You can buy up to ${Number(ethers.formatEther(res.maxAmount)).toLocaleString("en-US")} FPUP now.`, max: ethers.formatEther(res.maxAmount) });
-    const r = await (await data.afterHook({ token: d.token, trader: wallet, requestedAmount: amount, executedAmount: amount, isBuy: true, timestamp: block!.timestamp, blockNumber: block!.number, curveQuote: BigInt(d.price), traderQuote: 0, proof })).wait();
+    const busy = await canSpend();
+    if (busy) return json({ error: busy }, 503);
+    markSeen(proofId); // before sending: a proof that reached the chain must never be accepted again
+    const r = await mined(data.afterHook({ token: d.token, trader: wallet, requestedAmount: amount, executedAmount: amount, isBuy: true, timestamp: block!.timestamp, blockNumber: block!.number, curveQuote: BigInt(d.price), traderQuote: 0, proof }));
     const spent = await data.spentBy(p.nullifier as string);
     return json({ allowed: true, tx: r?.hash, spent: ethers.formatEther(spent), left: ethers.formatEther(BigInt(d.perPersonCap) - spent) });
-  }).catch(() => json({ error: "The chain didn't accept it just now. Try again in a minute." }, 502));
+  }).catch((e) => json({ error: e instanceof Busy ? "The demo is busy. Try again in a moment." : "The chain didn't accept it just now. Try again in a minute." }, 502));
 }
 
+let stateCache: { at: number; body: unknown } | null = null;
 async function state() {
+  if (stateCache && Date.now() - stateCache.at < 5_000) return json(stateCache.body);
   const [list, buyers, volume] = await Promise.all([syncMembers(), data.privateBuyers().catch(() => 0n), data.privateVolume().catch(() => 0n)]);
+  stateCache = { at: Date.now(), body: { members: list.length, privateBuyers: buyers, privateVolume: ethers.formatEther(volume), windowEnd: Number(d.windowEnd), cap: ethers.formatEther(BigInt(d.perPersonCap)), token: d.token, trade: d.trade, semaphore: d.semaphore, groupId: d.groupId } };
   return json({ members: list.length, privateBuyers: buyers, privateVolume: ethers.formatEther(volume), windowEnd: Number(d.windowEnd), cap: ethers.formatEther(BigInt(d.perPersonCap)), token: d.token, trade: d.trade, semaphore: d.semaphore, groupId: d.groupId });
 }
 
@@ -142,6 +206,9 @@ Bun.serve({
   port: PORT,
   hostname: "127.0.0.1",
   idleTimeout: 120,
+  development: false,
+  maxRequestBodySize: 16 * 1024,
+  error: () => new Response("Something went wrong.", { status: 500 }),
   async fetch(req) {
     const { pathname } = new URL(req.url);
     try {
@@ -152,7 +219,7 @@ Bun.serve({
     } catch { return json({ error: "Couldn't read the chain just now." }, 502); }
     if (pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
     if (req.method !== "GET") return new Response("method not allowed", { status: 405 });
-    return serveStatic(pathname);
+    try { return serveStatic(pathname); } catch { return new Response("Not found", { status: 404 }); }
   },
 });
 console.log(`private fair minute demo on 127.0.0.1:${PORT}, core ${core.address}`);

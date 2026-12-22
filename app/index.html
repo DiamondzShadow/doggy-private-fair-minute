@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Private Fair Minute · Doggy Diamondz on Four.meme</title>
-<meta name="description" content="A token launch where every real person gets the same fair shot, and nobody can see who bought. Zero-knowledge per-person caps for Four.meme's OpenFour on BNB Chain.">
+<meta name="description" content="A token launch where every real person gets the same fair shot, and nobody can see which person bought. Zero-knowledge per-person caps for Four.meme's OpenFour on BNB Chain.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style.css">
@@ -58,8 +58,8 @@
           </li>
           <li id="step-cheat">
             <h3>3 · Try to cheat</h3>
-            <p>Switch to a new wallet and buy again: your cap follows you. Or send your last proof from someone else's wallet:</p>
-            <button id="replay" class="btn line" disabled>Reuse my last proof from another wallet</button>
+            <p>Switch to a new wallet and buy again: your cap follows you. Or take a proof made for your wallet and send it from someone else's (a proof is also good for one buy only):</p>
+            <button id="replay" class="btn line" disabled>Send my proof from another wallet</button>
             <p class="status" id="cheat-status" role="status"></p>
           </li>
         </ol>
@@ -74,7 +74,7 @@
         <div><dt>Private-window volume</dt><dd id="p-volume">…</dd></div>
         <div><dt>Private window ends</dt><dd id="p-ends">…</dd></div>
       </dl>
-      <p class="small">Wallets and amounts are public, as for any token. Which person is behind a wallet is not: one person's buys share a nullifier, a number that can't be traced back to their pass.</p>
+      <p class="small">Wallets and amounts are public, as for any token. Each buy also carries the buyer's nullifier, so all the wallets one person buys with are publicly linked to each other. Which person that is stays hidden: the nullifier can't be traced back to their pass.</p>
       <p class="small mono" id="p-addrs"></p>
     </aside>
   </section>
@@ -86,7 +86,7 @@
       <p><b>Custom data.</b> After each buy, Core's after-trade hook gives <code>PrivateFairCustomDataModule</code> the proof's nullifier, and it adds the buy to that person's total. A new wallet carries the same nullifier, so the cap follows the person.</p>
       <p><b>Curve and migration.</b> Graduation needs the soft cap or a sell-out, never just the deadline. If the soft cap is missed, buys stop and everyone can sell back at the full price they paid.</p>
     </div>
-    <p class="small">This testnet demo runs the real modules and Semaphore contracts. A testnet service wallet stands in for OpenFour Core, recording each allowed buy the way Core's hook does; no tokens move. The group admits anyone here; a real launch admits one verified person per pass.</p>
+    <p class="small">This testnet demo runs the real modules and Semaphore contracts. A testnet service wallet stands in for OpenFour Core, recording each allowed buy the way Core's hook does; no tokens move. The group admits anyone here; a real launch admits one verified person per pass. The demo service, and the hosts of this page's fonts and proving files, see visitors' IP addresses; a real launch sends joins and buys through a relayer or the buyer's own transaction.</p>
   </section>
 </main>
 

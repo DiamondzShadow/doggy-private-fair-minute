@@ -3,4 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 set -a; . "$HOME/.doggy-pfm-demo.env"; set +a
+export NODE_ENV=production
 exec bun server.ts

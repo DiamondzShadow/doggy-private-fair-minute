@@ -1,6 +1,6 @@
 # Doggy Diamondz Private Fair Minute
 
-**A token launch where every real person gets the same fair shot, and nobody can see who bought.**
+**A token launch where every real person gets the same fair shot, and nobody can see which person bought.**
 
 A launch preset for [Four.meme's OpenFour](https://github.com/four-meme-community/openfour-docs) engine on BNB Chain. For the first minutes of a sale (the private window), a buy needs a zero-knowledge proof that the buyer is one verified person in the launch's group. Each person is capped, however many fresh wallets they use, and the proof never says which person they are. After the window, anyone can buy. If the sale misses its soft cap, everyone can sell back at the full price they paid.
 
@@ -29,7 +29,7 @@ Fair launches get sniped. One person with fifty wallets buys the first minute, a
 
 ## Threat model
 
-**Protected:** which person bought, and how much each person bought. On chain there are wallets and nullifiers; a nullifier is unlinkable to the identity commitment and differs per token.
+**Protected:** which person bought, and how much each person bought. On chain there are wallets and nullifiers; a nullifier can't be linked to the identity commitment and differs per token. But one person's nullifier is the same on every wallet they buy with in a launch, so those wallets are publicly linked to each other.
 
 **Not protected:**
 - Wallets and amounts are public, as for any token. A person who funds their buying wallet from a known wallet links themselves; use a fresh wallet.
