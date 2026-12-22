@@ -6,17 +6,22 @@ import {IOpenFourPresetValidator} from "../interfaces/IOpenFourPresetValidator.s
 import {OpenFourTypes} from "../libraries/OpenFourTypes.sol";
 
 /// @title PrivateFairPresetValidator
-/// @notice Create-time checks for the Private Fair Minute preset. Pins the Semaphore contract, so a creator can't point
-///         the trade module at a verifier that accepts anything and switch off the per-person cap.
+/// @notice Create-time checks for the Private Fair Minute preset. Pins the Semaphore contract and the eligibility group,
+///         so a creator can't point the trade module at a verifier that accepts anything, or at a group they admin and
+///         fill with their own members, and switch off the per-person cap. The pinned group's admin (the platform that
+///         verifies people) is trusted to admit one person per member.
 contract PrivateFairPresetValidator is IOpenFourPresetValidator {
     uint256 private constant TOKEN_UNIT = 1e18;
     uint16 private constant MAX_SELL_PENALTY_BPS = 5_000;
     uint64 private constant MAX_PRIVATE_WINDOW = 1 days;
+    /// @dev A missed soft cap opens refunds only at the deadline, so the sale can't be stretched to lock buyers in.
+    uint256 private constant MAX_SALE_DURATION = 30 days;
 
     struct Bounds {
         uint256 expectedPresetId;
         address requiredQuoteAsset;
         address requiredSemaphore;
+        uint256 requiredGroupId;
         uint256 minSaleAmount;
         uint256 maxSaleAmount;
         uint256 maxRaiseAmount;
@@ -79,6 +84,7 @@ contract PrivateFairPresetValidator is IOpenFourPresetValidator {
 
         TradeConfig memory trade = abi.decode(params.tradeParams, (TradeConfig));
         require(trade.semaphore == b.requiredSemaphore, "PFValidator: wrong semaphore");
+        require(trade.groupId == b.requiredGroupId, "PFValidator: wrong group");
         require(trade.privateWindow > 0 && trade.privateWindow <= MAX_PRIVATE_WINDOW, "PFValidator: bad window");
         require(trade.perPersonCap >= curve.minPurchase && trade.perPersonCap <= params.saleAmount, "PFValidator: bad person cap");
         require(trade.maxBuyAmount >= curve.minPurchase && trade.maxBuyAmount <= curve.maxPurchase, "PFValidator: bad maxBuy");
@@ -86,6 +92,7 @@ contract PrivateFairPresetValidator is IOpenFourPresetValidator {
         MigrateInputParams memory migrate = abi.decode(params.migrateParams, (MigrateInputParams));
         require(migrate.softCap > 0 && migrate.softCap <= params.raiseAmount, "PFValidator: bad soft cap");
         require(migrate.duration > trade.privateWindow, "PFValidator: duration within window");
+        require(migrate.duration <= MAX_SALE_DURATION, "PFValidator: sale too long");
         require(migrate.tokenLiquidityAmount <= params.maxSupply - params.saleAmount, "PFValidator: liquidity too large");
 
         require(params.tokenParams.length == 0 && params.vaultParams.length == 0, "PFValidator: unexpected params");

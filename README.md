@@ -2,7 +2,7 @@
 
 **A token launch where every real person gets the same fair shot, and nobody can see which person bought.**
 
-A launch preset for [Four.meme's OpenFour](https://github.com/four-meme-community/openfour-docs) engine on BNB Chain. For the first minutes of a sale (the private window), a buy needs a zero-knowledge proof that the buyer is one verified person in the launch's group. Each person is capped, however many fresh wallets they use, and the proof never says which person they are. After the window, anyone can buy. If the sale misses its soft cap, everyone can sell back at the full price they paid.
+A launch preset for [Four.meme's OpenFour](https://github.com/four-meme-community/openfour-docs) engine on BNB Chain. For the first minutes of a sale (the private window), a buy needs a zero-knowledge proof that the buyer is one verified person in the launch's group. Each person is capped, however many fresh wallets they use, and the proof never says which person they are. After the window, anyone can buy. If the sale misses its soft cap, everyone can sell back at the fixed sale price (Core trading fees aside).
 
 Built for the BNB Chain Privacy Hackathon (Four.meme track) by Doggy Diamondz.
 
@@ -15,8 +15,8 @@ Fair launches get sniped. One person with fifty wallets buys the first minute, a
 | Phase | Who can buy | Cap |
 |---|---|---|
 | Private window (set per launch, at most 1 day) | Members of the launch's Semaphore group, with a proof | `perPersonCap` per person, across all their wallets |
-| Open sale | Anyone | OpenFour's per-trade / per-address limits |
-| Missed soft cap after the deadline | Nobody (refund mode) | Sells pay back the full fixed price, no penalty |
+| Open sale | Anyone | The per-trade limit (`maxBuyAmount`) only |
+| Missed soft cap after the deadline | Nobody (refund mode) | Sells pay back the fixed sale price with no sell penalty (Core trading fees aside) |
 
 1. **Eligibility.** The launch names a [Semaphore v4](https://semaphore.pse.dev) group. A person joins once with an identity commitment; the group holds commitments, not names or wallets.
 2. **Buying in the window.** The buyer's browser makes a Semaphore proof with `scope = token address` and `message = buying wallet`, and passes it as the `proof` bytes OpenFour already carries into every trade. `PrivateFairTradeModule` checks it with the Semaphore contract during Core's `evaluate`:
@@ -25,18 +25,20 @@ Fair launches get sniped. One person with fifty wallets buys the first minute, a
    - not a member, or a stale group root → refused.
 3. **Per-person cap.** The proof's nullifier is the same for one person on one token, whatever wallet they use. `PrivateFairCustomDataModule` records spending per nullifier from Core's `afterHook`, and the trade module allows at most `perPersonCap - spent`.
 4. **Soft cap and refunds.** `PrivateFairMigrateModule` graduates the token to PancakeSwap only on the soft cap or a sell-out, never on the deadline alone. If the deadline passes below the soft cap, `PrivateFairCurveModule` enters refund mode: buys stop and sells pay the full fixed price.
-5. **Guard rails.** `PrivateFairPresetValidator` pins the Semaphore contract (a launch can't point at a fake verifier), bounds the window (at most 1 day) and the cap, and requires `0 < softCap <= raise` and a sale longer than the window.
+5. **Guard rails.** `PrivateFairPresetValidator` pins the Semaphore contract and the eligibility group (a launch can't point at a fake verifier, or at a group its creator admins and fills), bounds the window (at most 1 day), the cap and the sale (at most 30 days), and requires `0 < softCap <= raise` and a sale longer than the window.
 
 ## Threat model
 
-**Protected:** which person bought, and how much each person bought. On chain there are wallets and nullifiers; a nullifier can't be linked to the identity commitment and differs per token. But one person's nullifier is the same on every wallet they buy with in a launch, so those wallets are publicly linked to each other.
+**Protected:** which person bought. Each person's total is public under a per-launch pseudonym (the nullifier, in `spentBy` and the `PrivateBuy` event), but the pseudonym can't be tied to who they are. On chain there are wallets and nullifiers; a nullifier can't be linked to the identity commitment and differs per token. But one person's nullifier is the same on every wallet they buy with in a launch, so those wallets are publicly linked to each other.
 
 **Not protected:**
 - Wallets and amounts are public, as for any token. A person who funds their buying wallet from a known wallet links themselves; use a fresh wallet.
 - With a small group or a quiet window, timing narrows who bought.
+- Network metadata: whoever runs the join and buy endpoints (or your RPC) sees your IP and timing, and could link an IP to a commitment and its nullifier. Use a relayer or send your own transaction.
+- Anyone who already sold at a penalty before the deadline doesn't get the penalty back in refund mode.
 
 **Trust:**
-- The group admin decides who is a person. One admin who adds fake members can give themselves more caps. Membership should come from a sybil-resistant check (for Doggy Diamondz: one verified account per person, the identity commitment generated in the person's browser). The admin can't spend for anyone or see who bought.
+- The group admin decides who is a person. One admin who adds fake members can give themselves more caps. Membership should come from a sybil-resistant check (for Doggy Diamondz: one verified account per person, the identity commitment generated in the person's browser). The admin can't spend for anyone or, cryptographically, see who bought. The validator pins the group, so this admin is the platform, not a launch's creator.
 - Semaphore's trusted setup and verifier, Four.meme's Core, Registry and Vault.
 
 **Not audited.** Built on OpenFour's unaudited developer samples; testnet only.

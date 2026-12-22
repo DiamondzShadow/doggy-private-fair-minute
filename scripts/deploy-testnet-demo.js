@@ -2,6 +2,8 @@
 // Semaphore v4 (PoseidonT3, verifier, groups), a demo group, and one demo launch (token + PrivateFair modules) whose
 // "Core" is the demo service wallet DEMO_CORE (it records buys the way OpenFour Core's afterHook does).
 // The real launch runs on Four.meme's OpenFour Core: this demo exists until that fork is registered.
+// Demo only, not a launch to copy: the vault is MockRaiseVault, clones are made and initialized in separate
+// transactions, and the private window (30 days, so visitors can try it) is longer than the validator would allow.
 // env: DEPLOYER_PRIVATE_KEY (deploys, pays gas), DEMO_CORE (address: group admin + demo core). Writes out/testnet-demo.json.
 const { ethers, network } = require("hardhat");
 const fs = require("fs");

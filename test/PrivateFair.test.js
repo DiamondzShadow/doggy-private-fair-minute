@@ -194,14 +194,18 @@ describe("Private Fair Minute", function () {
     expect(await s.migrate.refundMode()).to.equal(false);
   });
 
-  it("validator pins the Semaphore contract", async function () {
+  it("validator pins the Semaphore contract and the group, and caps the sale length", async function () {
     const s = await suite();
-    const v = await ethers.deployContract("PrivateFairPresetValidator", [{ expectedPresetId: 0, requiredQuoteAsset: ethers.ZeroAddress, requiredSemaphore: s.semAddr, minSaleAmount: 0, maxSaleAmount: 0, maxRaiseAmount: 0 }]);
+    const v = await ethers.deployContract("PrivateFairPresetValidator", [{ expectedPresetId: 0, requiredQuoteAsset: ethers.ZeroAddress, requiredSemaphore: s.semAddr, requiredGroupId: s.groupId, minSaleAmount: 0, maxSaleAmount: 0, maxRaiseAmount: 0 }]);
     const params = { ...s.createParams, curveParams: encCurve(), tradeParams: encTrade(s.semAddr, s.groupId), migrateParams: encMigrate(), vaultParams: "0x", customDataParams: "0x" };
     const full = { ...params, tokenParams: "0x" };
     await v.validate.staticCall(1, full).catch((e) => { throw new Error("valid params rejected: " + e.message); });
     const fake = ethers.Wallet.createRandom().address;
     await expect(v.validate(1, { ...full, tradeParams: encTrade(fake, s.groupId) })).to.be.revertedWith("PFValidator: wrong semaphore");
     await expect(v.validate(1, { ...full, migrateParams: encMigrate({ softCap: 0n }) })).to.be.revertedWith("PFValidator: bad soft cap");
+    // a creator's own group (they'd be its admin and could add members at will)
+    const ownGroup = await s.semaphore["createGroup()"].staticCall();
+    await expect(v.validate(1, { ...full, tradeParams: encTrade(s.semAddr, ownGroup) })).to.be.revertedWith("PFValidator: wrong group");
+    await expect(v.validate(1, { ...full, migrateParams: encMigrate({ duration: 31n * 24n * 3600n }) })).to.be.revertedWith("PFValidator: sale too long");
   });
 });
