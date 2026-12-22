@@ -227,7 +227,7 @@ async function state() {
   return json({ members: list.length, privateBuyers: buyers, privateVolume: ethers.formatEther(volume), windowEnd: Number(d.windowEnd), cap: ethers.formatEther(BigInt(d.perPersonCap)), token: d.token, trade: d.trade, semaphore: d.semaphore, groupId: d.groupId });
 }
 
-const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json" };
+const TYPES: Record<string, string> = { ".mp4": "video/mp4", ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json" };
 function serveStatic(pathname: string) {
   const rel = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, "");
   let file = join(DIST, rel);
