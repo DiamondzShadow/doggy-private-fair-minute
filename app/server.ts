@@ -20,6 +20,7 @@ const SEMAPHORE_FROM_BLOCK = 149_897_272;
 const MAX_MEMBERS = 500;
 const JOINS_PER_IP_PER_DAY = 3;
 const BUYS_PER_IP_PER_HOUR = 30;
+const BUYS_PER_PASS_PER_HOUR = 6;
 // Whole-site budgets, so no number of IPs can fill the group or empty the demo wallet quickly.
 const JOINS_PER_HOUR = 40, JOINS_PER_DAY = 200;
 const TXS_PER_HOUR = 60;
@@ -188,6 +189,8 @@ async function buy(req: Request) {
   try {
     if (ethers.verifyMessage(buyMessage(wallet, amount, p.nullifier as string, at), signature) !== wallet) throw 0;
   } catch { return json({ allowed: false, reason: "The buy must be signed by the buying wallet." }); }
+  // Each pass (nullifier) gets a slice of the site-wide budget, so a few passes can't use it all.
+  if (limited(`buy:n:${String(p.nullifier)}`, BUYS_PER_PASS_PER_HOUR, 3_600_000)) return json({ allowed: false, reason: "That's the most buys for one pass this hour. Try again later." });
   if (seen.has(proofId)) return json({ allowed: false, reason: "That proof was already used. Each buy needs a fresh proof." });
   return serial(async () => {
     const block = await provider.getBlock("latest");
