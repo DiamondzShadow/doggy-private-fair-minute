@@ -2,7 +2,7 @@ node_modules/
 artifacts/
 cache/
 .env
-out/
+out/*
 coverage/
 *.log
 typechain-types/
