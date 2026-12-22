@@ -6,3 +6,5 @@ out/
 coverage/
 *.log
 typechain-types/
+out/*
+!out/testnet-demo.json
