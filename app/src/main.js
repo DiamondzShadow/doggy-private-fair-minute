@@ -7,11 +7,12 @@ const KEY = "pfm-pass-v1";
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
 let info = null;
-let last = null; // { wallet, proof } of the last allowed buy, for the replay test
+let last = null; // { wallet } of the last allowed buy, for the cheat test
+const keys = new Map(); // demo wallets made here: address -> key, so this browser can sign its own buys
 
 function status(id, text, kind = "") { const el = $(id); el.textContent = text; el.className = "status " + kind; }
 const pass = () => { const k = localStorage.getItem(KEY); return k ? Identity.import(k) : null; };
-const fresh = () => { $("wallet").value = Wallet.createRandom().address; };
+const fresh = () => { const w = Wallet.createRandom(); keys.set(w.address, w); $("wallet").value = w.address; };
 
 async function loadState() {
   try {
@@ -53,8 +54,12 @@ async function prove(wallet) {
   return generateProof(pass(), group, BigInt(wallet), BigInt(info.token));
 }
 
-async function send(wallet, proof, amount) {
-  const r = await fetch("/api/buy", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet, amount: String(amount), proof: { ...proof, points: proof.points.map(String) } }) });
+// The buying wallet signs each buy, so nobody can spend a copied proof for a wallet they don't hold.
+async function send(wallet, proof, amount, signer = keys.get(wallet)) {
+  const at = Date.now();
+  const msg = `Private Fair Minute demo buy\nlaunch ${info.token}\nwallet ${wallet}\namount ${BigInt(amount) * 10n ** 18n}\nnullifier ${proof.nullifier}\nat ${at}`;
+  const signature = signer ? await signer.signMessage(msg) : "0x";
+  const r = await fetch("/api/buy", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet, amount: String(amount), proof: { ...proof, points: proof.points.map(String) }, signature, at }) });
   return r.json();
 }
 
@@ -63,7 +68,7 @@ $("fresh").onclick = fresh;
 $("buy").onclick = async () => {
   const wallet = $("wallet").value.trim();
   const amount = Number($("amount").value);
-  if (!/^0x[0-9a-fA-F]{40}$/.test(wallet)) return status("buy-status", "Enter a wallet address, or press New wallet.", "bad");
+  if (!keys.has(wallet)) return status("buy-status", "Use a demo wallet made here: press New wallet.", "bad");
   if (!Number.isInteger(amount) || amount < 1 || amount > 10000) return status("buy-status", "Buy between 1 and 10,000 FPUP.", "bad");
   $("buy").disabled = true;
   try {
@@ -76,7 +81,7 @@ $("buy").onclick = async () => {
     if (!j.allowed) {
       status("buy-status", `Refused: ${j.reason}`, "bad");
     } else {
-      last = { wallet, proof };
+      last = { wallet };
       $("replay").disabled = false;
       $("s-spent").textContent = fmt(j.spent);
       $("s-left").textContent = fmt(j.left);
@@ -89,12 +94,13 @@ $("buy").onclick = async () => {
 
 $("replay").onclick = async () => {
   if (!last) return;
-  const thief = Wallet.createRandom().address;
+  const thief = "another wallet";
   $("replay").disabled = true;
   status("cheat-status", `Making a proof for your wallet, then sending it from ${thief}…`);
   try {
     const proof = await prove(last.wallet); // valid, but bound to your wallet
-    const j = await send(thief, proof, 1);
+    const thiefKey = Wallet.createRandom(); // the thief signs with their own wallet
+    const j = await send(thiefKey.address, proof, 1, thiefKey);
     status("cheat-status", j.allowed ? "It went through. That shouldn't happen." : `Refused: ${j.reason}`, j.allowed ? "bad" : "ok");
   } catch { status("cheat-status", "Couldn't reach the launch.", "bad"); }
   $("replay").disabled = false;

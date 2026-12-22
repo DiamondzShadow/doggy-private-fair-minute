@@ -22,7 +22,7 @@ const JOINS_PER_IP_PER_DAY = 3;
 const BUYS_PER_IP_PER_HOUR = 30;
 // Whole-site budgets, so no number of IPs can fill the group or empty the demo wallet quickly.
 const JOINS_PER_HOUR = 40, JOINS_PER_DAY = 200;
-const TXS_PER_HOUR = 200;
+const TXS_PER_HOUR = 60;
 const MIN_BALANCE = ethers.parseEther("0.003"); // below this the demo sends nothing
 const MAX_QUEUE = 20;
 const TX_TIMEOUT_MS = 60_000;
@@ -121,8 +121,15 @@ setInterval(() => { const day = Date.now() - 86_400_000; for (const [k, v] of hi
 const ipOf = (req: Request) => {
   const ip = (req.headers.get("cf-connecting-ip") ?? "").trim();
   if (!ip) return "unknown";
-  return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") + "::/64" : ip;
+  if (!ip.includes(":")) return ip;
+  const [head, tail = ""] = ip.split("::");
+  const h = head ? head.split(":") : [], t = tail ? tail.split(":") : [];
+  const full = ip.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return full.slice(0, 4).map((g) => g.toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
 };
+// Site-wide counters are checked first and charged only when a transaction is really sent.
+const budgetLeft = (key: string, max: number, windowMs: number) => (hits.get(key) ?? []).filter((t) => t > Date.now() - windowMs).length < max;
+const charge = (key: string) => hits.set(key, [...(hits.get(key) ?? []).filter((t) => t > Date.now() - 86_400_000), Date.now()]);
 const reason = (revertData: string) => {
   try {
     const e = trade.interface.parseError(revertData);
@@ -139,21 +146,28 @@ async function joinGroup(req: Request) {
     if (commitment === 0n || commitment >= 21888242871839275222246405745257275088548364400416034343698204186575808495617n) throw 0;
   } catch { return json({ error: "That isn't an identity commitment." }, 400); }
   if (limited(`join:${ipOf(req)}`, JOINS_PER_IP_PER_DAY, 86_400_000)) return json({ error: "Three joins a day per visitor. Try again tomorrow." }, 429);
-  if (limited("join:all:h", JOINS_PER_HOUR, 3_600_000) || limited("join:all:d", JOINS_PER_DAY, 86_400_000)) return json({ error: "Lots of people are joining. Try again in a little while." }, 429);
   return serial(async () => {
     if (await semaphore.hasMember(d.groupId, commitment)) return json({ ok: true, already: true });
     if ((await syncMembers(true)).length >= MAX_MEMBERS) return json({ error: "The demo group is full." }, 429);
+    if (!budgetLeft("join:all", JOINS_PER_HOUR, 3_600_000) || !budgetLeft("join:all", JOINS_PER_DAY, 86_400_000)) return json({ error: "Lots of people are joining. Try again in a little while." }, 429);
     const busy = await canSpend();
     if (busy) return json({ error: busy }, 503);
+    charge("join:all");
     await mined(semaphore.addMember(d.groupId, commitment));
     return json({ ok: true, members: (await syncMembers(true)).length });
   }).catch((e) => json({ error: e instanceof Busy ? "The demo is busy. Try again in a moment." : "The chain didn't accept it just now. Try again in a minute." }, 502));
 }
 
+export const buyMessage = (wallet: string, amount: bigint, nullifier: string, at: number) =>
+  `Private Fair Minute demo buy\nlaunch ${d.token}\nwallet ${wallet}\namount ${amount}\nnullifier ${nullifier}\nat ${at}`;
+
 async function buy(req: Request) {
-  let wallet: string, amount: bigint, p: Record<string, unknown>;
+  let wallet: string, amount: bigint, p: Record<string, unknown>, signature: string, at: number;
   try {
-    const b = (await req.json()) as { wallet?: unknown; amount?: unknown; proof?: Record<string, unknown> };
+    const b = (await req.json()) as { wallet?: unknown; amount?: unknown; proof?: Record<string, unknown>; signature?: unknown; at?: unknown };
+    if (typeof b.signature !== "string" || typeof b.at !== "number") throw 0;
+    signature = b.signature;
+    at = b.at;
     if (typeof b.wallet !== "string" || !ethers.isAddress(b.wallet)) throw 0;
     wallet = ethers.getAddress(b.wallet);
     if (typeof b.amount !== "string" || !/^\d{1,6}$/.test(b.amount)) throw 0;
@@ -168,6 +182,12 @@ async function buy(req: Request) {
     proof = coder.encode([PROOF_T], [[p.merkleTreeDepth, p.merkleTreeRoot, p.nullifier, p.message, p.scope, p.points]]);
   } catch { return json({ error: "That isn't a proof." }, 400); }
   const proofId = ethers.keccak256(proof);
+  // The buying wallet must sign the buy: a proof copied from chain calldata (even an altered copy, which Groth16
+  // allows) can't be spent for its wallet without that wallet's key. On OpenFour Core the buyer is msg.sender.
+  if (Math.abs(Date.now() - at) > 120_000) return json({ allowed: false, reason: "That buy request expired. Try again." });
+  try {
+    if (ethers.verifyMessage(buyMessage(wallet, amount, p.nullifier as string, at), signature) !== wallet) throw 0;
+  } catch { return json({ allowed: false, reason: "The buy must be signed by the buying wallet." }); }
   if (seen.has(proofId)) return json({ allowed: false, reason: "That proof was already used. Each buy needs a fresh proof." });
   return serial(async () => {
     const block = await provider.getBlock("latest");

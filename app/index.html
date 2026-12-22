@@ -45,9 +45,10 @@
             <h3>2 · Buy in the private window</h3>
             <label for="wallet">Buying wallet</label>
             <div class="row">
-              <input id="wallet" class="mono" spellcheck="false" autocomplete="off">
+              <input id="wallet" class="mono" spellcheck="false" autocomplete="off" readonly aria-describedby="wallet-note">
               <button id="fresh" class="btn line" type="button">New wallet</button>
             </div>
+            <p class="hint" id="wallet-note">A throwaway testnet wallet made in this browser. It signs each buy, as a real buyer's wallet sends its own trade.</p>
             <label for="amount">Amount of FPUP</label>
             <div class="row">
               <input id="amount" inputmode="numeric" value="1000">
@@ -58,7 +59,7 @@
           </li>
           <li id="step-cheat">
             <h3>3 · Try to cheat</h3>
-            <p>Switch to a new wallet and buy again: your cap follows you. Or take a proof made for your wallet and send it from someone else's (a proof is also good for one buy only):</p>
+            <p>Switch to a new wallet and buy again: your cap follows you. Or take a proof made for your wallet and send it from someone else's (the thief signs with their own wallet):</p>
             <button id="replay" class="btn line" disabled>Send my proof from another wallet</button>
             <p class="status" id="cheat-status" role="status"></p>
           </li>
