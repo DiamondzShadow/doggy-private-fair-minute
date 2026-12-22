@@ -8,3 +8,5 @@ coverage/
 typechain-types/
 out/*
 !out/testnet-demo.json
+app/node_modules/
+app/dist/

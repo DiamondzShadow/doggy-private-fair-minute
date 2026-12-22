@@ -1,0 +1,1 @@
+{"name":"private-fair-minute-app","private":true,"type":"module","dependencies":{"@semaphore-protocol/core":"^4.14.5","ethers":"^6.18.0","vite":"^6.4.6"}}

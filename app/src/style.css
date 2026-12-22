@@ -1,0 +1,50 @@
+:root { --paper: #F3EDE2; --ink: #16130F; --mute: #6B6359; --line: #D8CFC0; --red: #D6402B; --ok: #1F7A4D; --bad: #B3261E; --card: #FFFBF4; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.6 "Bricolage Grotesque", system-ui, sans-serif; }
+a { color: inherit; text-underline-offset: 3px; }
+code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .92em; overflow-wrap: anywhere; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 20px max(5vw, 16px); border-bottom: 2px solid var(--ink); }
+.brand { font-weight: 800; font-size: 20px; letter-spacing: -.01em; }
+.tag, .kicker, label, dt { font: 500 11px/1.4 "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+main { max-width: 1240px; margin: 0 auto; padding: 0 max(5vw, 16px) 72px; }
+.hero { padding: clamp(40px, 7vw, 96px) 0 40px; }
+h1 { margin: 0; font-weight: 800; font-size: clamp(48px, 8.4vw, 116px); line-height: .9; letter-spacing: -.035em; }
+h1 span { color: var(--red); }
+.lede { max-width: 640px; margin: 28px 0 0; font-size: 19px; color: #3B352E; }
+.board { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ticket { display: grid; grid-template-columns: minmax(0, 230px) 22px minmax(0, 1fr); background: var(--card); border: 2px solid var(--ink); }
+.stub { padding: 24px; background: var(--ink); color: var(--paper); }
+.stub .kicker, .stub dt { color: #B8AE9E; }
+.stub h2 { margin: 6px 0 20px; font-size: 26px; line-height: 1.05; font-weight: 800; }
+.stub dl div { padding: 12px 0; border-top: 1px solid #3A342C; }
+.stub dd { margin: 2px 0 0; font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+#s-left { color: #F7B9AE; }
+.tear { background: radial-gradient(circle at 50% 0, var(--paper) 10px, transparent 11px) 0 -10px / 22px 30px repeat-y, var(--card); border-left: 2px dashed var(--ink); }
+.body { padding: 24px 28px; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { padding: 0 0 22px; margin: 0 0 22px; border-bottom: 1px solid var(--line); }
+.steps li:last-child { border: 0; margin: 0; padding: 0; }
+h3 { margin: 0 0 6px; font-size: 21px; font-weight: 600; }
+.steps p { margin: 0 0 12px; color: #3B352E; }
+label { display: block; margin: 12px 0 6px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+input { flex: 1 1 220px; min-height: 46px; padding: 0 12px; border: 2px solid var(--ink); background: #fff; font: 500 15px "IBM Plex Mono", monospace; color: var(--ink); border-radius: 0; }
+input:focus-visible, .btn:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.btn { min-height: 46px; padding: 0 18px; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); font: 600 15px "Bricolage Grotesque", sans-serif; cursor: pointer; border-radius: 0; }
+.btn.line { background: transparent; color: var(--ink); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.hint { font-size: 14px; color: var(--mute) !important; margin-top: 10px !important; }
+.status { min-height: 1.5em; margin: 10px 0 0 !important; font-size: 15px; }
+.status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+.public { padding: 22px; border: 2px solid var(--ink); background: transparent; }
+.public dl div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.public dd { margin: 2px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.small { font-size: 14px; color: var(--mute); }
+.how { margin-top: 64px; padding-top: 28px; border-top: 2px solid var(--ink); }
+.how h2 { margin: 0 0 18px; font-size: clamp(30px, 4vw, 48px); font-weight: 800; letter-spacing: -.02em; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.cols p { margin: 0; color: #3B352E; }
+.foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px max(5vw, 16px); border-top: 2px solid var(--ink); font-size: 14px; color: var(--mute); }
+[hidden] { display: none !important; }
+@media (max-width: 960px) { .board { grid-template-columns: minmax(0, 1fr); } .cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 680px) { .ticket { grid-template-columns: minmax(0, 1fr); } .tear { height: 22px; border-left: 0; border-top: 2px dashed var(--ink); background: var(--card); } }
