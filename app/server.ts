@@ -34,6 +34,13 @@ const UNIT = 10n ** 18n;
 const pk = process.env.DEMO_CORE_PK;
 if (!pk) throw new Error("DEMO_CORE_PK missing");
 const provider = new ethers.JsonRpcProvider(RPC, 97, { staticNetwork: true });
+// publicnode prunes logs after ~20k blocks (~17 h), so events are read from a full-history public RPC, and the member
+// list is also saved to disk: a proof needs every member, and a restart must never depend on old history.
+const LOGS_RPC = process.env.LOGS_RPC ?? "https://bnb-testnet.api.onfinality.io/public";
+const logsProvider = new ethers.JsonRpcProvider(LOGS_RPC, 97, { staticNetwork: true });
+const MEMBERS_FILE = join(process.env.HOME ?? ".", ".doggy-pfm-members.json");
+// This server's own IP (screen recordings run here) skips the per-visitor limits; site-wide budgets still apply.
+const TRUSTED_IPS = new Set((process.env.TRUSTED_IPS ?? "").split(",").map((x) => x.trim()).filter(Boolean));
 const core = new ethers.Wallet(pk, provider);
 const coder = ethers.AbiCoder.defaultAbiCoder();
 const PROOF_T = "tuple(uint256 merkleTreeDepth,uint256 merkleTreeRoot,uint256 nullifier,uint256 message,uint256 scope,uint256[8] points)";
@@ -84,8 +91,9 @@ async function canSpend(): Promise<string | null> {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body, (_, v) => (typeof v === "bigint" ? v.toString() : v)), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 // Group members, in index order, from chain events.
-const members: string[] = [];
-let scanned = SEMAPHORE_FROM_BLOCK - 1;
+const saved = existsSync(MEMBERS_FILE) ? (JSON.parse(readFileSync(MEMBERS_FILE, "utf8")) as { members: string[]; scanned: number }) : null;
+const members: string[] = saved?.members ?? [];
+let scanned = saved?.scanned ?? SEMAPHORE_FROM_BLOCK - 1;
 let syncing: Promise<string[]> | null = null;
 let syncedAt = 0;
 function syncMembers(force = false): Promise<string[]> {
@@ -97,19 +105,21 @@ async function doSync() {
   const head = await provider.getBlockNumber();
   while (scanned < head) {
     const to = Math.min(head, scanned + 5_000);
-    const logs = await provider.getLogs({ address: d.semaphore, fromBlock: scanned + 1, toBlock: to, topics: [null, ethers.toBeHex(BigInt(d.groupId), 32)] });
+    const logs = await logsProvider.getLogs({ address: d.semaphore, fromBlock: scanned + 1, toBlock: to, topics: [null, ethers.toBeHex(BigInt(d.groupId), 32)] });
     for (const l of logs) {
       const ev = semaphore.interface.parseLog(l);
       if (ev?.name === "MemberAdded") members[Number(ev.args.index)] = ev.args.identityCommitment.toString();
       if (ev?.name === "MembersAdded") (ev.args.identityCommitments as bigint[]).forEach((c, i) => (members[Number(ev.args.startIndex) + i] = c.toString()));
     }
     scanned = to;
+    writeFileSync(MEMBERS_FILE, JSON.stringify({ members, scanned }), { mode: 0o600 });
   }
   return members.filter((m) => m !== undefined);
 }
 
 const hits = new Map<string, number[]>();
 function limited(key: string, max: number, windowMs: number) {
+  if (TRUSTED_IPS.has(key.split(":").slice(1).join(":"))) return false;
   const since = Date.now() - windowMs;
   const list = (hits.get(key) ?? []).filter((t) => t > since);
   if (list.length >= max) return true;
