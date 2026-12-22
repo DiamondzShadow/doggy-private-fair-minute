@@ -1,0 +1,8 @@
+node_modules/
+artifacts/
+cache/
+.env
+out/
+coverage/
+*.log
+typechain-types/
