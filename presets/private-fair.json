@@ -1,0 +1,85 @@
+{
+  "id": "private-fair",
+  "name": "Private Fair Minute",
+  "description": "Doggy Diamondz: one capped share per real person in the private window (Semaphore v4 proofs), soft cap or full-price refunds",
+  "version": "1.0.0",
+  "validator": {
+    "contract": "PrivateFairPresetValidator",
+    "args": [
+      {
+        "expectedPresetId": 0,
+        "requiredQuoteAsset": "0x0000000000000000000000000000000000000000",
+        "requiredSemaphore": "0x2F6aCbdd25FF081efE2f2f4fF239189DaC6C67a9",
+        "requiredGroupId": 1,
+        "minSaleAmount": 0,
+        "maxSaleAmount": 0,
+        "maxRaiseAmount": 0
+      }
+    ]
+  },
+  "tokenImpl": {
+    "reuse": "fork"
+  },
+  "modules": {
+    "token": {
+      "contract": "StandardTokenModule",
+      "keySource": "module.token.standard",
+      "reuse": true
+    },
+    "vault": {
+      "contract": "StandardVault",
+      "keySource": "module.vault.standard",
+      "reuse": true
+    },
+    "curve": {
+      "contract": "PrivateFairCurveModule",
+      "keySource": "module.curve.private_fair"
+    },
+    "trade": {
+      "contract": "PrivateFairTradeModule",
+      "keySource": "module.trade.private_fair"
+    },
+    "migrate": {
+      "contract": "PrivateFairMigrateModule",
+      "keySource": "module.migrate.private_fair"
+    },
+    "customData": {
+      "contract": "PrivateFairCustomDataModule",
+      "keySource": "module.data.private_fair"
+    }
+  },
+  "create": {
+    "name": "Doggy Diamondz Fair Pup",
+    "symbol": "FPUP",
+    "tokenUri": "",
+    "maxSupply": "1000000",
+    "saleAmount": "800000",
+    "raiseAmount": "80",
+    "curve": {
+      "fixedPrice": "0.0001",
+      "sellPenaltyBps": "500",
+      "enableSell": true,
+      "minPurchase": "1000000000000000000",
+      "maxPurchase": "10000000000000000000000"
+    },
+    "trade": {
+      "semaphore": "0x2F6aCbdd25FF081efE2f2f4fF239189DaC6C67a9",
+      "groupId": "1",
+      "privateWindow": "3600",
+      "perPersonCap": "50000000000000000000",
+      "maxBuyAmount": "10000000000000000000000",
+      "maxSellAmount": "0"
+    },
+    "migrate": {
+      "softCap": "40",
+      "duration": "86400",
+      "tokenLiquidityAmount": "200000000000000000000000",
+      "maxQuoteToUse": "0"
+    }
+  },
+  "loop": {
+    "buyAmount": "10",
+    "sellAmount": "1",
+    "sell": false
+  }
+}

@@ -125,7 +125,7 @@ function loadRegistration(slug) {
 
 function txOverrides(chainId) {
   // BSC Testnet: 0.05 gwei
-  if (Number(chainId) === 97) return { gasPrice: 50_000_000n };
+  if (Number(chainId) === 97) return { gasPrice: BigInt(process.env.GAS_PRICE_WEI || "100000000") }; // BNB testnet minimum is now 0.1 gwei
   return {};
 }
 

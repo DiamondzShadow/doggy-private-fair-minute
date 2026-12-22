@@ -10,3 +10,7 @@ out/*
 !out/testnet-demo.json
 app/node_modules/
 app/dist/
+!out/openfour-fork.json
+!out/private-fair-registration.json
+!out/private-fair-fork-run.json
+!out/fork-group.json

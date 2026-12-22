@@ -136,10 +136,10 @@ contract PrivateFairMigrateModule is Initializable, IOpenFourMigrateModule, IOpe
             name: "softCap",
             abiType: "uint256",
             decimals: 18,
-            optional: true,
+            optional: false,
             title: "Soft cap (quote asset)",
-            defaultValue: "0",
-            hint: "Reaching the soft cap triggers migration; 0 disables the soft cap.",
+            defaultValue: "40",
+            hint: "Required. Graduation needs the soft cap or a sell-out; below it after the deadline, buyers can sell back at the fixed price.",
             minValue: "0",
             maxValue: ""
         });
@@ -150,7 +150,7 @@ contract PrivateFairMigrateModule is Initializable, IOpenFourMigrateModule, IOpe
             optional: true,
             title: "Duration (seconds)",
             defaultValue: "86400",
-            hint: "Fair launch duration; 0 means the launch can migrate immediately.",
+            hint: "Sale length in seconds: longer than the private window, at most 30 days. If the soft cap is missed by then, refunds open.",
             minValue: "0",
             maxValue: ""
         });

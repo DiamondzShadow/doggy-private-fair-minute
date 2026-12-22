@@ -1,0 +1,158 @@
+{
+  "network": "bsctestnet",
+  "chainId": 97,
+  "deployedAt": "2026-12-22T08:24:53.150Z",
+  "deployer": "0xC5D133296E17BA25DF0409a6C31607bf3B78e3e3",
+  "forkedFrom": "/tmp/claude-1001/s/724981017207/scratchpad/of-src/openfour-docs/developer/fork-deploy/source/bsctestnet.json",
+  "source": {
+    "registry": "0xE5014c0616e528B0ABF7CC120A58032c1FbE7060",
+    "feeRouter": "0x5BEA99298A6E731897ef2516EafC1f0289e0cc87",
+    "core": "0xd6DAC7815A3B007822E0829bcDB3f193041285Db",
+    "createDeployer": "0x8B67c37f17856B13Ff86A33Cc5386bC0A589D37B",
+    "tools": "0xdECbE01E91A3c0Abf841d3E32c1587a3b62E38c6",
+    "taxVaultRegistry": "0x08477C50B5831cc22c33C8efAb8FbC97f3ec5864",
+    "forwardVaultImpl": "0xf2171bAbC2142F192eFF889D577642ad55b44091"
+  },
+  "reusedImplementations": {
+    "registry": "0x4539839A0DC318E6dcFb43AaaEEfc391C85f4071",
+    "feeRouter": "0xdFD0946F09c1d262A123345B82a2439797AB9459",
+    "core": "0xEDF713d363b481cFB1824De1312c88D0bA541033",
+    "createDeployer": "0x52CF037688250c9da64DdCa84895B864C7D8F694",
+    "tools": "0x616d05Bd917ca68cb90117E7C7594ee5456520b9"
+  },
+  "config": {
+    "treasury": "0xC5D133296E17BA25DF0409a6C31607bf3B78e3e3",
+    "signer": "0xC5D133296E17BA25DF0409a6C31607bf3B78e3e3",
+    "presetAuthor": "0xC5D133296E17BA25DF0409a6C31607bf3B78e3e3",
+    "wbnb": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+    "feeConfig": {
+      "protocolFeeBps": 50,
+      "developerFeePoolBps": 50,
+      "maxProtocolDevFeeBps": 100,
+      "maxTaxBps": 1000,
+      "maxTaxTiers": 5,
+      "partnerProtocolShareBps": "0",
+      "placeholder2": "0",
+      "placeholder3": "0",
+      "placeholder4": "0",
+      "placeholder5": "0",
+      "placeholder6": "0"
+    }
+  },
+  "addresses": {
+    "registry": "0xAbEc65d7d4a72F96fE49b4F14E472ef89Efe24b2",
+    "feeRouter": "0x14fD236A716F1CdBa57e295e7C8Dede9E6A6cbFc",
+    "core": "0xFC8f588bF9CCa0D1832F2735236Fc3eecdbc7381",
+    "createDeployer": "0xF26d24dD2443C5914BAd5461C65ebe0c133ac2b6",
+    "tools": "0xd48283d758D5662732774820801DFb56A5FA9B92",
+    "wbnb": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+    "taxVaultRegistry": "0x08477C50B5831cc22c33C8efAb8FbC97f3ec5864",
+    "forwardVaultImpl": "0xf2171bAbC2142F192eFF889D577642ad55b44091",
+    "tokenImpl": "0xAE27264A3eCd3d152A6fa01E0860Fc12100687Fe",
+    "taxTokenImpl": "0x2E2Ffb402ECC90A83392e345eB004afFdC5e755C",
+    "stock4TaxTokenImpl": "0x6aCcA8168beF35f4591295d39c851C4cc40Cd30c",
+    "validator": "0xD8590b6914d4D60FcCfe08A2087B9A3d3F2d6A70"
+  },
+  "moduleIds": {
+    "TOKEN_STANDARD": "0x48f90f4115ab8ef5e9e882e46964405e86bb62323d676b602350fc8baef2637e",
+    "VAULT_BASIC": "0x3e7c54e066dccd796d82c61050797d9b41fc573ce6b95b1968fb6e21c9df315b",
+    "CURVE_BONDING": "0x0e4ee145a2864ef2ac97032a3c00ed121816998110d1cf364770093ce952cb47",
+    "TRADE_SIMPLE": "0x379c13a7faced71bfa110d4297fd89666ac21c3407816ab9ef26027c15dce10d",
+    "MIGRATE_BONDING": "0x61ebdadb977338830566ff8b1ab173b121e652b69074c64dc393c15c91dc6f06",
+    "TOKEN_TAX": "0x0364231154b2db7524cec107b17e1e298311ee316534fe17913a4291a3b08c23",
+    "VAULT_TAX_BONDING": "0x75d717b5bedefe4ec3f9fb6bd971008fa464bb02d8c1bb02924dc72dc554e166",
+    "TRADE_TAX_BONDING": "0xe961124ec390bdaa2eda8956ad65d9ef0a3bc4057ff87c48ff482d21e9cdfcf1",
+    "MIGRATE_BONDING_TAX": "0x43870b0a6bc2d211e33775a06d4240a7c554c9f9017e633d94ea368199fcf1ed",
+    "TOKEN_TAX_STOCK": "0xb743f7ed02b2f1e6457bac8967b41b47a782ae2fd684eb474c956b7e30cb69fd",
+    "MIGRATE_BONDING_TAX_PCS_SIH": "0xffb9da01fb03a4dbc21e48516d77c30336b045a72f2d2a1b52dec824ccd66c1e"
+  },
+  "moduleImplementations": {
+    "TOKEN_STANDARD": "0x140E06b066671843F9178AE9F828369A436118b3",
+    "VAULT_BASIC": "0x024E84Bcf17e44C1Bdc17F27dB0D03F8539aAAfb",
+    "CURVE_BONDING": "0xf718359aB60213D5992dE0C320585BE81ee337A8",
+    "TRADE_SIMPLE": "0x8C6800696dc08f1F84308cF52fFC70b517B663AD",
+    "MIGRATE_BONDING": "0x6CcE5Cb6860CCe28e9b7bCeFA87de68Bb0E0dBbF",
+    "TOKEN_TAX": "0x7fEA9F77515051AFFD897aC43a1F6dcF0F632DF2",
+    "VAULT_TAX_BONDING": "0x7eE5A2b998397E01cB9F17d4132F24026990ebfa",
+    "TRADE_TAX_BONDING": "0xCFC7C193236764D14d4F4C8E1f413Cc5100f5692",
+    "MIGRATE_BONDING_TAX": "0xC4C9E7C10c7ADEAad7883F48e25fB4A49315D980",
+    "TOKEN_TAX_STOCK": "0xfd9D361892e43FA94B30E5fd50d3D342782007c8",
+    "MIGRATE_BONDING_TAX_PCS_SIH": "0x73883116415827A37A62DE16aD39895ce35c52d8"
+  },
+  "beacons": {
+    "TOKEN_STANDARD": "0x01798eb8b4111bB30D0e331312Bc4473AFF46e01",
+    "VAULT_BASIC": "0x4951BfDa53956d4879c9afBD7cefe3E12c380840",
+    "CURVE_BONDING": "0xe022823D06281B26928E342a3654Ed14ddC6dE51",
+    "TRADE_SIMPLE": "0x8891CB713F6f98651a0E8aE1E18Fe8Ff3566aA5c",
+    "MIGRATE_BONDING": "0xc6477aeb51301455239afF48622348e43Fd48110",
+    "TOKEN_TAX": "0xaA59E4536c5357fF27D65cD1625516d9aae8B043",
+    "VAULT_TAX_BONDING": "0x63A28126fA33bfc32214e689B896397c17214a0c",
+    "TRADE_TAX_BONDING": "0x45De21867A7937D193450be0c95648144e05969b",
+    "MIGRATE_BONDING_TAX": "0x5548750017687D22DdeedC9F4E607c702b028728",
+    "TOKEN_TAX_STOCK": "0x7D49DA5FB806C1d7a763f3F5ec5D3F5A9947d874",
+    "MIGRATE_BONDING_TAX_PCS_SIH": "0x224e58b7B066004b2F9D26c2e91bC56F49FCA211",
+    "MIGRATE_BONDING_TAX_PCS_SIH_IMPL": "0x73883116415827A37A62DE16aD39895ce35c52d8"
+  },
+  "forwardVaultTypeId": "0x31305495a6a67b3607bd1db8a49c23bbd2dc1d0fc23df7f46f7c94da62d6c99a",
+  "presets": {
+    "bondingV1": "1778027615722",
+    "bondingTaxV1": "1778027615723",
+    "stock4TaxV1": "1778027615733"
+  },
+  "stock4Sih": {
+    "manager": "0x56C59acD10e6A34f9C82a9F6d94fd0BcE9f254E7",
+    "managerImpl": "0x4a184CB4898ca960fD77A1Add13a64be62699385",
+    "migrateImpl": "0x73883116415827A37A62DE16aD39895ce35c52d8",
+    "hookOwner": "0x55c18e16995D2590d514aE9C4982C975c7F3173b",
+    "monitor": "0x59919E18cC451E3346AAdc58dFf575FB39E8260F",
+    "hook": "0x4322B7B01C5093382C483228b73A26D66af08d5E",
+    "hookImpl": "0xcD3A0C86318F6a52797c5eDefACF3D05768aFcd8",
+    "taxLiquidityHelper": "0xcEbEd3F985cAb33b1afd3bc813566EfD1eF0dcF7",
+    "quotes": [
+      "0xB179cBFdE44a9960Dd6C88bC3D163d36C65ae7C9"
+    ],
+    "sandbox": true,
+    "rolesWired": true
+  },
+  "developerModules": [
+    {
+      "keySource": "module.curve.private_fair",
+      "moduleKey": "0xe3a9cf8093f2acacc1d3208f3f0f75751a9e19caa89d5f009453e85506bca878",
+      "implementation": "0x92C562ca63298d56ebd7e62652C53c6487D6b9b8",
+      "kind": 2,
+      "name": "PrivateFairCurveModule",
+      "txHash": "0x5bd26cd1a589a94646b94999f730705921c509a8f836e46c07c21381b197f815"
+    },
+    {
+      "keySource": "module.trade.private_fair",
+      "moduleKey": "0xdf0c1de1fea7742396ea492f25a6efbaa492492594a81d1a75c5a701b662ba97",
+      "implementation": "0xa915cB676a5E46757b5B2c90b532828636efda2D",
+      "kind": 3,
+      "name": "PrivateFairTradeModule",
+      "txHash": "0xe281a7594f8ca333dcd5196bb2cad3f62f02b97c882b35d8c678441e2792cdc0"
+    },
+    {
+      "keySource": "module.migrate.private_fair",
+      "moduleKey": "0x530f379ae3ad655bc4346bf3098ffb091035806429a79e395e9a3717d5f0aff1",
+      "implementation": "0x2A481fDBb6570d19EA62F0E4D69F901A35ff32c2",
+      "kind": 4,
+      "name": "PrivateFairMigrateModule",
+      "txHash": "0x861bbe95e8bab0dd2c91c0a738c2ff43b1a3d16fb52c375cfb1d119fb8eaf441"
+    },
+    {
+      "keySource": "module.data.private_fair",
+      "moduleKey": "0x2bd6e29359c43cbdd6e26d699c7de25be5aeb0d427c6facfd560c4e6a9a14936",
+      "implementation": "0x0BDdac7f2BcDD2E1C13d8F563A877E4c3025D205",
+      "kind": 5,
+      "name": "PrivateFairCustomDataModule",
+      "txHash": "0x458f45366989d1908200169219251166aeb99fc8d7e1182a3648987198273584"
+    }
+  ],
+  "developerPresets": [
+    {
+      "id": "1797927939141",
+      "name": "Private Fair Minute",
+      "txHash": "0x444b733a4eec2cf7640ae7e5fb74bf9f7948e1b37244cc6379f75be8793e71e5"
+    }
+  ]
+}

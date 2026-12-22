@@ -1,0 +1,84 @@
+{
+  "slug": "private-fair",
+  "presetPath": "/home/di0zchain/doggy-private-fair-minute/presets/private-fair.json",
+  "network": "bsctestnet",
+  "chainId": 97,
+  "registeredAt": "2026-12-22T08:25:39.988Z",
+  "deployer": "0xC5D133296E17BA25DF0409a6C31607bf3B78e3e3",
+  "forkPath": "/home/di0zchain/doggy-private-fair-minute/out/openfour-fork.json",
+  "registry": "0xAbEc65d7d4a72F96fE49b4F14E472ef89Efe24b2",
+  "core": "0xFC8f588bF9CCa0D1832F2735236Fc3eecdbc7381",
+  "presetId": "1797927939141",
+  "tokenImplId": "0x2b5b4abf986db939c949935971f5f7455d608538c86cb2537b616ef1755b7d47",
+  "tokenImpl": "0xAE27264A3eCd3d152A6fa01E0860Fc12100687Fe",
+  "implementations": {
+    "StandardTokenModule": "0x140E06b066671843F9178AE9F828369A436118b3",
+    "StandardVault": "0x024E84Bcf17e44C1Bdc17F27dB0D03F8539aAAfb",
+    "PrivateFairCurveModule": "0x92C562ca63298d56ebd7e62652C53c6487D6b9b8",
+    "PrivateFairTradeModule": "0xa915cB676a5E46757b5B2c90b532828636efda2D",
+    "PrivateFairMigrateModule": "0x2A481fDBb6570d19EA62F0E4D69F901A35ff32c2",
+    "PrivateFairCustomDataModule": "0x0BDdac7f2BcDD2E1C13d8F563A877E4c3025D205",
+    "PrivateFairPresetValidator": "0x0523d6b6C820F264DDC5aA6d49c0eD064138B57d"
+  },
+  "moduleKeys": {
+    "StandardTokenModule": {
+      "keySource": "TOKEN_STANDARD",
+      "moduleKey": "0x48f90f4115ab8ef5e9e882e46964405e86bb62323d676b602350fc8baef2637e"
+    },
+    "StandardVault": {
+      "keySource": "VAULT_BASIC",
+      "moduleKey": "0x3e7c54e066dccd796d82c61050797d9b41fc573ce6b95b1968fb6e21c9df315b"
+    },
+    "PrivateFairCurveModule": {
+      "keySource": "module.curve.private_fair",
+      "moduleKey": "0xe3a9cf8093f2acacc1d3208f3f0f75751a9e19caa89d5f009453e85506bca878"
+    },
+    "PrivateFairTradeModule": {
+      "keySource": "module.trade.private_fair",
+      "moduleKey": "0xdf0c1de1fea7742396ea492f25a6efbaa492492594a81d1a75c5a701b662ba97"
+    },
+    "PrivateFairMigrateModule": {
+      "keySource": "module.migrate.private_fair",
+      "moduleKey": "0x530f379ae3ad655bc4346bf3098ffb091035806429a79e395e9a3717d5f0aff1"
+    },
+    "PrivateFairCustomDataModule": {
+      "keySource": "module.data.private_fair",
+      "moduleKey": "0x2bd6e29359c43cbdd6e26d699c7de25be5aeb0d427c6facfd560c4e6a9a14936"
+    }
+  },
+  "developerModules": [
+    {
+      "keySource": "module.curve.private_fair",
+      "moduleKey": "0xe3a9cf8093f2acacc1d3208f3f0f75751a9e19caa89d5f009453e85506bca878",
+      "implementation": "0x92C562ca63298d56ebd7e62652C53c6487D6b9b8",
+      "kind": 2,
+      "name": "PrivateFairCurveModule",
+      "txHash": "0x5bd26cd1a589a94646b94999f730705921c509a8f836e46c07c21381b197f815"
+    },
+    {
+      "keySource": "module.trade.private_fair",
+      "moduleKey": "0xdf0c1de1fea7742396ea492f25a6efbaa492492594a81d1a75c5a701b662ba97",
+      "implementation": "0xa915cB676a5E46757b5B2c90b532828636efda2D",
+      "kind": 3,
+      "name": "PrivateFairTradeModule",
+      "txHash": "0xe281a7594f8ca333dcd5196bb2cad3f62f02b97c882b35d8c678441e2792cdc0"
+    },
+    {
+      "keySource": "module.migrate.private_fair",
+      "moduleKey": "0x530f379ae3ad655bc4346bf3098ffb091035806429a79e395e9a3717d5f0aff1",
+      "implementation": "0x2A481fDBb6570d19EA62F0E4D69F901A35ff32c2",
+      "kind": 4,
+      "name": "PrivateFairMigrateModule",
+      "txHash": "0x861bbe95e8bab0dd2c91c0a738c2ff43b1a3d16fb52c375cfb1d119fb8eaf441"
+    },
+    {
+      "keySource": "module.data.private_fair",
+      "moduleKey": "0x2bd6e29359c43cbdd6e26d699c7de25be5aeb0d427c6facfd560c4e6a9a14936",
+      "implementation": "0x0BDdac7f2BcDD2E1C13d8F563A877E4c3025D205",
+      "kind": 5,
+      "name": "PrivateFairCustomDataModule",
+      "txHash": "0x458f45366989d1908200169219251166aeb99fc8d7e1182a3648987198273584"
+    }
+  ],
+  "presetTx": "0x444b733a4eec2cf7640ae7e5fb74bf9f7948e1b37244cc6379f75be8793e71e5"
+}

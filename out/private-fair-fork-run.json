@@ -1,0 +1,16 @@
+{
+  "token": "0x06492B1CEa23e2550d5A29D7e0BFDD408dDe6b0c",
+  "createTx": "0xf3946fc6bf4acbda135749cb4b54c90575f3b35451959352c6c19698df31a261",
+  "noProof": {
+    "ok": false,
+    "reason": "execution reverted"
+  },
+  "withProof": {
+    "ok": true,
+    "tx": "0xb006a85dd07404db3746a150b34c9c7e761eb2332533c57dbbdd906535ee96b0"
+  },
+  "pastCap": {
+    "ok": false,
+    "reason": "execution reverted"
+  }
+}
