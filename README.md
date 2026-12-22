@@ -6,6 +6,10 @@ A launch preset for [Four.meme's OpenFour](https://github.com/four-meme-communit
 
 Built for the BNB Chain Privacy Hackathon (Four.meme track) by Doggy Diamondz.
 
+- **Live demo:** https://fairminute.diamondz.one (BNB Smart Chain testnet): get a pass, prove and buy, try to cheat
+- **Testnet contracts** (chain 97, from our build; addresses in [`out/testnet-demo.json`](out/testnet-demo.json)): Semaphore `0x2F6aCbdd25FF081efE2f2f4fF239189DaC6C67a9` (group 0), demo token FPUP `0x1DDdcC3d8D262975375Acd11dAc43b9aD01E56aA`, `PrivateFairTradeModule` `0x98c3f6cb8F0844a3C8C4f4828062f463fC27F835`, `PrivateFairCustomDataModule` `0xC0faCB3995a8CE6F2757716f4999e07c14Ace2fF`
+- In the demo, a testnet service wallet stands in for OpenFour Core and records each allowed buy the way Core's after-trade hook does (no tokens move). The demo contracts were deployed before the validator and mock-vault fixes in d4d1c45.
+
 ## The problem
 
 Fair launches get sniped. One person with fifty wallets buys the first minute, and the per-wallet cap means nothing. The usual fix, a KYC'd allowlist, publishes who bought what. Private Fair Minute caps the **person**, not the wallet, and keeps the person private.
